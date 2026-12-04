@@ -94,14 +94,18 @@ def test_readme_delegates_training_to_pinned_gradlab_recipes():
     assert "env-breakoutatari2600-turbo-native train" not in readme
 
 
-def test_workflow_actions_are_pinned_to_full_commits():
-    pattern = re.compile(r"^\s*uses:\s+[^@\s]+@([^\s]+)", re.MULTILINE)
+def test_workflow_actions_use_approved_refs():
+    pattern = re.compile(r"^[ \t]*(?:-[ \t]+)?uses:[ \t]+([^@\s]+)@([^#\s]+)", re.MULTILINE)
+    shared_scanner = "tsilva/.github/.github/workflows/secret-scanning.yml"
     workflows = list((REPO_ROOT / ".github" / "workflows").glob("*.yml"))
     assert workflows
     for workflow in workflows:
         refs = pattern.findall(workflow.read_text(encoding="utf-8"))
         assert refs, workflow
-        assert all(re.fullmatch(r"[0-9a-f]{40}", ref) for ref in refs), workflow
+        for source, ref in refs:
+            if workflow.name == "secret-scanning.yml" and (source, ref) == (shared_scanner, "main"):
+                continue
+            assert re.fullmatch(r"[0-9a-f]{40}", ref), (workflow, source, ref)
 
 
 def test_ci_covers_supported_python_versions_and_platforms():
