@@ -120,4 +120,10 @@ def test_ci_covers_supported_python_versions_and_platforms():
     dependency_review = (
         REPO_ROOT / ".github" / "workflows" / "dependency-review.yml"
     ).read_text(encoding="utf-8")
-    assert "actions/dependency-review-action@" in dependency_review
+    assert re.search(
+        r"(?m)^\s+uses: tsilva/\.github/\.github/workflows/"
+        r"dependency-review\.yml@[0-9a-f]{40}$",
+        dependency_review,
+    )
+    assert "fail-on-moderate: true" in dependency_review
+    assert 'test "$REVIEW_RESULT" = success' in dependency_review
