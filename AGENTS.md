@@ -5,11 +5,11 @@
 When specifications exist, use `$private-skills_specs-author` for substantive work and
 specification changes. Follow its shared read/reuse cadence, provisional-scenario
 guidance, proportional detail, decision-based approval, and closing intent check.
-The maintained procedure is `/Users/tsilva/.codex/skills/private-skills/private-skills_specs-author/SKILL.md`.
+The maintained procedure is `/Users/tsilva/.agents/skills/private-skills_specs-author/SKILL.md`.
 
 - Use `/breakout-native_build-release` to cut, tag, publish, and verify PyPI releases with
   validated macOS arm64 and Linux x86_64 wheels. Skill:
-  `.codex/skills/breakout-native_build-release/SKILL.md`.
+  `.agents/skills/breakout-native_build-release/SKILL.md`.
 
 ## Agent skills
 
@@ -24,7 +24,7 @@ This is a single-context repository with a root `CONTEXT.md`. See `docs/agents/d
 ## Shared release procedure
 
 The project `breakout-native_build-release` skill composes `$private-skills_release-workflow` from
-`/Users/tsilva/.codex/skills/private-skills/private-skills_release-workflow/SKILL.md`.
+`/Users/tsilva/.agents/skills/private-skills_release-workflow/SKILL.md`.
 Read both for release work; keep project commands, version policy, artifact
 requirements, and approval gates in the project adapter.
 
