@@ -217,8 +217,8 @@ def check_lock_policy(_args: argparse.Namespace) -> None:
         "mistralai!=2.4.6",
     }
     failures: list[str] = []
-    if uv_config.get("exclude-newer") != "7 days":  # type: ignore[union-attr]
-        failures.append("pyproject [tool.uv].exclude-newer must be '7 days'")
+    if uv_config.get("exclude-newer") != "24 hours":  # type: ignore[union-attr]
+        failures.append("pyproject [tool.uv].exclude-newer must be '24 hours'")
     configured_constraints = set(uv_config.get("constraint-dependencies", []))  # type: ignore[union-attr]
     if configured_constraints != expected_constraints:
         failures.append(
@@ -229,8 +229,8 @@ def check_lock_policy(_args: argparse.Namespace) -> None:
 
     lock = read_toml(UV_LOCK)
     options = lock.get("options", {})
-    if options.get("exclude-newer-span") != "P7D":  # type: ignore[union-attr]
-        failures.append("uv.lock must record the rolling seven-day exclusion span")
+    if options.get("exclude-newer-span") != "PT24H":  # type: ignore[union-attr]
+        failures.append("uv.lock must record the rolling 24-hour exclusion span")
     if options.get("exclude-newer-package"):  # type: ignore[union-attr]
         failures.append("uv.lock contains undeclared per-package exclude-newer exemptions")
 

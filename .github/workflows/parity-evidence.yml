@@ -76,10 +76,9 @@ jobs:
       - name: Install build and parity tools
         run: |
           uv sync --locked --extra dev
-          uv pip install --exclude-newer "7 days" --python .venv/bin/python \
+          uv pip install --exclude-newer "24 hours" --python .venv/bin/python \
             "env-stableretro-turbo==1.0.1.post44"
-          uv tool install --exclude-newer "7 days" \
-            --exclude-newer-package turbobench-cli=2026-09-02T14:27:04.219491Z \
+          uv tool install --exclude-newer "24 hours" \
             turbobench-cli==2.0.6
       - name: Fetch lawful canonical ROM
         env:

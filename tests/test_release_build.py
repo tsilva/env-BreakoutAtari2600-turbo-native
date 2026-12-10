@@ -102,7 +102,7 @@ def test_lock_policy_is_repository_owned_and_has_no_exemptions():
     release_build.check_lock_policy(None)
 
     lock = tomllib.loads((REPO_ROOT / "uv.lock").read_text(encoding="utf-8"))
-    assert lock["options"]["exclude-newer-span"] == "P7D"
+    assert lock["options"]["exclude-newer-span"] == "PT24H"
     assert "exclude-newer-package" not in lock["options"]
 
 
@@ -183,7 +183,7 @@ def test_release_workflow_publishes_sdist_checksums_and_github_release():
     assert "turbobench parity breakout/start-v1" in parity
     for workflow in (build, publish, parity):
         assert "turbobench-cli==2.0.6" in workflow
-        assert "turbobench-cli=2026-09-02T14:27:04.219491Z" in workflow
+        assert "--exclude-newer-package" not in workflow
     assert "actions/attest-build-provenance" in parity
     assert "turbobench-parity-receipt.tar.gz" in build
     assert "attest-build-provenance" in build

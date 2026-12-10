@@ -98,8 +98,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          uv tool install --exclude-newer "7 days" \
-            --exclude-newer-package turbobench-cli=2026-09-02T14:27:04.219491Z \
+          uv tool install --exclude-newer "24 hours" \
             turbobench-cli==2.0.6
           mkdir "$RUNNER_TEMP/parity-receipt"
           tar -xzf candidate/turbobench-parity-receipt.tar.gz \
