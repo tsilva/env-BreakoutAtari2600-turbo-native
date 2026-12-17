@@ -62,3 +62,18 @@ See [benchmarks.md](../benchmarks.md) for the latest benchmark, method,
 limitations, pinned verifier instructions, and current and earlier proof files.
 Benchmark and showcase evidence does not replace the library release's canonical
 `breakout/start-v1` parity receipt.
+
+## Private CI inputs
+
+The pinned reader uses GitHub OIDC to retrieve only the R2 pair from the
+root of Infisical project `breakout-oracle` in Production. Keep the public
+`R2_ACCOUNT_ID` and `R2_BUCKET` variables in the GitHub `oracle`
+environment. No GitHub secret is required for R2. The macOS job attests
+an ephemeral public key before running any repository code. The reader
+encrypts only the fixed 90-second download authorizations. The receiver
+consumes the envelope once and verifies sizes and digests before staging
+inputs. The workflow removes both temporary files and the ciphertext artifact.
+
+Dispatch **Verify private input delivery** on the current default branch
+to check downloads and cleanup without publishing a release. Coordinate
+changes to the input manifest and caller workflow with the shared registry.

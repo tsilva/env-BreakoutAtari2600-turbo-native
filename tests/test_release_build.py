@@ -173,11 +173,15 @@ def test_release_workflow_publishes_sdist_checksums_and_github_release():
     assert ".github/workflows/parity-evidence.yml" in build
     assert 'test "$(jq -r .head_sha <<< "$run")"' in build
     assert "environment: oracle" in parity
-    assert "secrets.R2_ACCESS_KEY_ID" in parity
-    assert "secrets.R2_SECRET_ACCESS_KEY" in parity
-    assert "vars.R2_ACCOUNT_ID" in parity
-    assert "vars.R2_BUCKET" in parity
-    assert "aws s3 cp" in parity
+    assert "secrets.R2_" not in parity
+    assert "aws s3 cp" not in parity
+    assert "parity-envelope-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" in parity
+    assert "rm -rf" in parity and "$RUNNER_TEMP/parity-inputs" in parity
+    reader = re.search(r"tsilva/\.github/\.github/workflows/parity-reader\.yml@([0-9a-f]{40})", parity)
+    assert reader is not None
+    receiver = "tsilva/.github/.github/actions/parity-inputs@" + reader.group(1)
+    assert receiver in parity
+    assert parity.index(receiver) < parity.index("cp ", parity.index(receiver))
     assert "validation/parity-assets.json" in parity
     assert "BREAKOUT_ROM_BASE64" not in parity
     assert "turbobench parity breakout/start-v1" in parity

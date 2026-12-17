@@ -9,9 +9,7 @@ on:
         type: string
 
 permissions:
-  attestations: write
   contents: read
-  id-token: write
 
 concurrency:
   group: parity-evidence-${{ inputs.ref }}
@@ -49,12 +47,29 @@ jobs:
       - name: Validate lock, metadata, source, and native tests
         run: .venv/bin/python scripts/release.py check
 
+  authorize-inputs:
+    needs: validate
+    if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva'
+    permissions:
+      contents: read
+      attestations: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/parity-reader.yml@209e63b7618ffd037448370f2061b2e26a183ecf
+
   evidence:
+    if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva'
+    permissions:
+      contents: read
+      actions: read
+      attestations: write
+      id-token: write
     needs: validate
     name: Certify exact final wheel
     runs-on: macos-15
     environment: oracle
     steps:
+      - name: Receive and verify fixed private inputs
+        uses: tsilva/.github/.github/actions/parity-inputs@209e63b7618ffd037448370f2061b2e26a183ecf
       - name: Validate immutable ref
         run: '[[ "${{ inputs.ref }}" =~ ^[0-9a-f]{40}$ ]]'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,18 +95,10 @@ jobs:
             "env-stableretro-turbo==1.0.1.post44"
           uv tool install --exclude-newer "24 hours" \
             turbobench-cli==2.0.6
-      - name: Fetch lawful canonical ROM
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_EC2_METADATA_DISABLED: "true"
-          AWS_REGION: auto
-          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ vars.R2_BUCKET }}
+      - name: Stage verified private inputs
         run: |
           set -euo pipefail
           manifest=validation/parity-assets.json
-          object_key="$(jq -er '.roms["Breakout-Atari2600-v0"].object_key' "$manifest")"
           expected_sha256="$(jq -er '.roms["Breakout-Atari2600-v0"].sha256' "$manifest")"
           rom_dir="$RUNNER_TEMP/retro-data/stable/Breakout-Atari2600-v0"
           mkdir -p "$rom_dir"
@@ -100,9 +107,7 @@ jobs:
           cp "$metadata_dir/Start.state" "$rom_dir/Start.state"
           cp "$metadata_dir/data.json" "$rom_dir/data.json"
           cp "$metadata_dir/scenario.json" "$rom_dir/scenario.json"
-          aws s3 cp "s3://$R2_BUCKET/$object_key" "$rom_dir/rom.a26" \
-            --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
-            --no-progress --only-show-errors
+          cp "$RUNNER_TEMP/parity-inputs/rom.a26" "$rom_dir/rom.a26"
           test "$(shasum -a 256 "$rom_dir/rom.a26" | awk '{print $1}')" = "$expected_sha256"
       - name: Build and certify exact wheel
         run: |
@@ -120,7 +125,7 @@ jobs:
             -C parity-evidence receipt
       - name: Remove private input
         if: ${{ always() }}
-        run: rm -rf "$RUNNER_TEMP/retro-data"
+        run: rm -rf "$RUNNER_TEMP/retro-data" "$RUNNER_TEMP/parity-inputs"
       - name: Attest exact wheel
         uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
         with:
@@ -131,3 +136,24 @@ jobs:
           path: parity-evidence
           if-no-files-found: error
           retention-days: 90
+
+  remove-handoff:
+    needs: [authorize-inputs, evidence]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Remove only this run's encrypted handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          name="parity-envelope-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ids="$(gh api "$api/runs/$GITHUB_RUN_ID/artifacts?name=$name" --jq '.artifacts[].id')"
+          for id in $ids; do
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh api -X DELETE "$api/artifacts/$id"
+          done
