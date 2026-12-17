@@ -54,7 +54,7 @@ jobs:
       contents: read
       attestations: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/parity-reader.yml@980b3df842ccbf88d26e8c5f5ec3b81643e6397e
+    uses: tsilva/.github/.github/workflows/parity-reader.yml@9f7ada8f36f7f80864774fa2e4aa450001ac9d65
 
   evidence:
     if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva'
@@ -69,7 +69,7 @@ jobs:
     environment: oracle
     steps:
       - name: Receive and verify fixed private inputs
-        uses: tsilva/.github/.github/actions/parity-inputs@980b3df842ccbf88d26e8c5f5ec3b81643e6397e
+        uses: tsilva/.github/.github/actions/parity-inputs@9f7ada8f36f7f80864774fa2e4aa450001ac9d65
       - name: Validate immutable ref
         run: '[[ "${{ inputs.ref }}" =~ ^[0-9a-f]{40}$ ]]'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
