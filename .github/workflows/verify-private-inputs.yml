@@ -9,7 +9,7 @@ jobs:
       contents: read
       attestations: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/parity-reader.yml@9f7ada8f36f7f80864774fa2e4aa450001ac9d65
+    uses: tsilva/.github/.github/workflows/parity-reader.yml@3b2ee9c0021fe0c947d4c78bfaf6ab15bfd7ddaf
 
   evidence:
     if: github.actor_id == '26742' && github.run_attempt == '1' && github.triggering_actor == 'tsilva'
@@ -22,7 +22,7 @@ jobs:
     environment: oracle
     steps:
       - name: Receive and verify fixed private inputs
-        uses: tsilva/.github/.github/actions/parity-inputs@9f7ada8f36f7f80864774fa2e4aa450001ac9d65
+        uses: tsilva/.github/.github/actions/parity-inputs@3b2ee9c0021fe0c947d4c78bfaf6ab15bfd7ddaf
       - name: Remove verified inputs without running parity or publishing
         if: always()
         run: rm -rf "$RUNNER_TEMP/parity-inputs"
