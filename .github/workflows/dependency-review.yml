@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   review-dependencies:
-    uses: tsilva/.github/.github/workflows/dependency-review.yml@f7f420a0b712f3a7a7bcd9d74625483768d722ed
+    uses: tsilva/.github/.github/workflows/dependency-review.yml@3b2ee9c0021fe0c947d4c78bfaf6ab15bfd7ddaf
     with:
       fail-on-moderate: true
 
