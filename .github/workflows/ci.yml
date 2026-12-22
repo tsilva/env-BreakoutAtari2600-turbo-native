@@ -71,7 +71,7 @@ jobs:
         run: uv sync --locked --extra dev --python 3.11
 
       - name: Install minimum runtime dependencies
-        uses: tsilva/.github/.github/actions/minimum-gymnasium-numpy@12835a045cc6dbaecb928e9d318f076fdc236a20
+        uses: tsilva/.github/.github/actions/minimum-gymnasium-numpy@c73183789a39ae9cb2543ae5c3059c8cbe64121a
         with:
           gymnasium: ">=1.1,<2"
           numpy: ">=1.26,<3"
@@ -81,7 +81,7 @@ jobs:
         run: .venv/bin/python -m maturin develop --release --locked
 
       - name: Show resolved runtime versions
-        uses: tsilva/.github/.github/actions/minimum-gymnasium-numpy@12835a045cc6dbaecb928e9d318f076fdc236a20
+        uses: tsilva/.github/.github/actions/minimum-gymnasium-numpy@c73183789a39ae9cb2543ae5c3059c8cbe64121a
         with:
           operation: report
 
